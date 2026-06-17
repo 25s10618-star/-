@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>웹에서 즐기는 검 강화하기</title>
+    <style>
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background-color: #1e1e2f;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #2a2a40;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            width: 400px;
+        }
+        h1 {
+            color: #ffcc00;
+            margin-bottom: 5px;
+        }
+        .sword-icon {
+            font-size: 80px;
+            margin: 10px 0;
+            transition: transform 0.2s;
+        }
+        .sword-icon.shake {
+            transform: rotate(15deg);
+        }
+        h2 {
+            font-size: 28px;
+            margin: 10px 0 20px;
+            color: #aaeebb;
+        }
+        .btn-enhance {
+            background-color: #ff5722;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            width: 100%;
+        }
+        .btn-enhance:hover {
+            background-color: #e64a19;
+        }
+        .btn-enhance:active {
+            transform: scale(0.98);
+        }
+        .info {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #aaaaaa;
+        }
+        #log-container {
+            margin-top: 20px;
+            height: 150px;
+            overflow-y: auto;
+            background-color: #151520;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 14px;
+        }
+        .log-success { color: #4caf50; }
+        .log-fail { color: #f44336; }
+        .log-destroy { color: #ff9800; font-weight: bold; }
+        
+        /* 스크롤바 꾸미기 */
+        #log-container::-webkit-scrollbar { width: 8px; }
+        #log-container::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>전설의 검 강화</h1>
+        <div class="sword-icon" id="sword-icon">🗡️</div>
+        <h2 id="sword-level">+0 강화된 검</h2>
+        <button class="btn-enhance" onclick="enhanceSword()">강화하기 (깡!)</button>
+        <div class="info" id="rate-info">현재 성공 확률: 100%</div>
+        
+        <div id="log-container">
+            <div>게임을 시작합니다. 검을 강화해보세요!</div>
+        </div>
+    </div>
+
+    <script>
+        let swordLevel = 0;
+        const swordLevelEl = document.getElementById('sword-level');
+        const rateInfoEl = document.getElementById('rate-info');
+        const logContainer = document.getElementById('log-container');
+        const swordIcon = document.getElementById('sword-icon');
+
+        function enhanceSword() {
+            // 애니메이션 효과
+            swordIcon.classList.add('shake');
+            setTimeout(() => swordIcon.classList.remove('shake'), 200);
+
+            // 확률 설정
+            let successRate = 100;
+            if (swordLevel >= 0 && swordLevel <= 3) successRate = 100;
+            else if (swordLevel <= 6) successRate = 70;
+            else if (swordLevel <= 9) successRate = 50;
+            else successRate = 30;
+
+            // 1~100 랜덤 난수
+            let roll = Math.floor(Math.random() * 100) + 1;
+
+            if (roll <= successRate) {
+                swordLevel++;
+                addLog(`✨ [성공] 강화 성공! (+${swordLevel} 검)`, 'log-success');
+            } else {
+                if (swordLevel >= 10) {
+                    swordLevel = 0;
+                    addLog(`💥 [파괴] 무리한 강화로 검이 산산조각 났습니다... (+0 초기화)`, 'log-destroy');
+                } else if (swordLevel >= 4) {
+                    swordLevel--;
+                    addLog(`❌ [실패] 검의 등급이 하락했습니다. (+${swordLevel} 검)`, 'log-fail');
+                }
+            }
+
+            updateUI();
+        }
+
+        function updateUI() {
+            swordLevelEl.innerText = `+${swordLevel} 강화된 검`;
+            
+            // 다음 강화 확률 계산
+            let nextRate = 100;
+            if (swordLevel >= 0 && swordLevel <= 3) nextRate = 100;
+            else if (swordLevel <= 6) nextRate = 70;
+            else if (swordLevel <= 9) nextRate = 50;
+            else nextRate = 30;
+            
+            rateInfoEl.innerText = `다음 강화 성공 확률: ${nextRate}%`;
+        }
+
+        function addLog(msg, className) {
+            const logEntry = document.createElement('div');
+            logEntry.className = className;
+            logEntry.innerText = msg;
+            
+            // 새 로그를 맨 위에 추가
+            logContainer.prepend(logEntry);
+        }
+    </script>
+</body>
+</html>
